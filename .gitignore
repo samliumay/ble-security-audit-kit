@@ -1,0 +1,28 @@
+# PlatformIO build artifacts & local caches
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/
+.clangd/
+compile_commands.json
+
+# C/C++ host build outputs
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.d
+/tmp/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp

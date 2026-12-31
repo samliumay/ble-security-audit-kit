@@ -392,7 +392,7 @@ static void test_ui_dashboard_all_views_and_verdicts(void)
 
     const char *verdicts[] = {
         "WARN_CLEARTEXT", "WARN_JUST_WORKS", "PASS_COMPLIANT",
-        "INFO_NONCONN", "INFO_NO_CHARS", "ERR_CONNECT", "WAIT_TARGET"
+        "INFO_NONCONN", "INFO_NO_CHARS", "ERR_CONNECT", "ERR_DISCONNECT", "WAIT_TARGET"
     };
     st.has_gatt_result = true;
     for (size_t i = 0U; i < sizeof(verdicts) / sizeof(verdicts[0]); ++i) {

@@ -24,7 +24,7 @@ This guide gives the exact STM32CubeMX settings needed to generate a CMake proje
 | `SPI2` | `PB13` (SCK), `PB14` (MISO), `PB15` (MOSI) | Full-Duplex Master, Hardware NSS Disabled, Prescaler `4` (`10.5 MHz`), CPOL Low, CPHA 1 Edge, 8-bit | Used by the micro-SD card module. |
 | `GPIO_Output` | `PB12` | Output level **High**, Push-Pull, No pull, label `SD_CS` | Manual SPI chip select for micro-SD card (idle HIGH). |
 | `ADC1` | `PA1` (`ADC1_IN1`) | Single-ended, 12-bit resolution, Right alignment, Sampling Time `84 Cycles` | Reads midpoint of `10k / 10k` 18650 battery divider (downstream of SPST switch); jumper `PA1 -> GND` on USB bench. |
-| `GPIO_Input` | `PA0` | Input (board default, external pull-down on DISC1) | Short press cycles IDLE/AUDIT or disarms Mode 2; 2 s hold arms/disarms Mode 2. |
+| `GPIO_Input` | `PA0` | Input (board default, external pull-down on DISC1) | Short press toggles `NEARBY`/`SUMMARY` in Mode 1 or returns to Mode 1 from Mode 2/IDLE; 2 s hold arms/disarms Mode 2. |
 | `GPIO_Output` | `PD12`, `PD13`, `PD14`, `PD15` | Output Push-Pull (board defaults) | Green=IDLE, Orange=AUDIT, Red=SEC-CHK armed, Blue=UART/SD activity or low-batt blink. |
 | `FATFS` (Stage 4) | Middleware -> `FATFS` | User-defined (SPI SD driver) | Optional for Stages 1 to 3. Leave disabled until Stage 4; add `-DUSE_FATFS` when enabled. |
 

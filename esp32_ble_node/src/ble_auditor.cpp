@@ -77,7 +77,6 @@ struct ExposureFinding {
 };
 
 struct TargetAuditState {
-    uint16_t        checked_chars;
     uint16_t        auth_protected_chars;
     uint16_t        link_drop_reads;
     uint16_t        last_handle;
@@ -300,6 +299,19 @@ class AuditScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
 
 static AuditScanCallbacks s_scan_callbacks;
 
+static void configure_passive_scan(NimBLEScan *scan, bool attach_callbacks,
+                                   bool dup_filter, uint8_t max_results)
+{
+    if (attach_callbacks) {
+        scan->setAdvertisedDeviceCallbacks(&s_scan_callbacks, true);
+    }
+    scan->setActiveScan(false); /* Strictly passive: zero SCAN_REQ frames */
+    scan->setInterval(100);
+    scan->setWindow(99);
+    scan->setDuplicateFilter(dup_filter);
+    scan->setMaxResults(max_results);
+}
+
 static void start_passive_scan(void)
 {
     NimBLEScan *scan = NimBLEDevice::getScan();
@@ -307,12 +319,7 @@ static void start_passive_scan(void)
         return;
     }
     /* maxResults=0 frees each NimBLEAdvertisedDevice after onResult() (no heap/MAC retention). */
-    scan->setAdvertisedDeviceCallbacks(&s_scan_callbacks, true);
-    scan->setActiveScan(false); /* Strictly passive: zero SCAN_REQ frames */
-    scan->setInterval(100);
-    scan->setWindow(99);
-    scan->setDuplicateFilter(false);
-    scan->setMaxResults(0);
+    configure_passive_scan(scan, true, false, 0);
     scan->start(0, nullptr, false);
 }
 
@@ -563,7 +570,6 @@ static bool probe_service_characteristics(NimBLEClient *client, const NimBLEAddr
             prev_sec  = conn_sec_flags(before);
         }
 
-        state.checked_chars++;
         state.last_handle = chr->getHandle();
 
         /*
@@ -801,12 +807,7 @@ static void run_allowlist_gatt_round(ble_poll_fn_t poll_uart_fn)
     portEXIT_CRITICAL(&s_ble_mux);
 
     NimBLEScan *scan = NimBLEDevice::getScan();
-    scan->setAdvertisedDeviceCallbacks(&s_scan_callbacks, true);
-    scan->setActiveScan(false);
-    scan->setInterval(100);
-    scan->setWindow(99);
-    scan->setDuplicateFilter(false);
-    scan->setMaxResults(0);
+    configure_passive_scan(scan, true, false, 0);
 
     /* Split lookup into 1 s slices so STM32 disarm/shutdown stays responsive. */
     for (uint32_t sec = 0; sec < GATT_AUDIT_SCAN_SEC; ++sec) {
@@ -1043,11 +1044,7 @@ uint8_t ble_auditor_run_pick_scan(PickEntry *out_entries, uint8_t max_entries)
 
     NimBLEScan *scan = NimBLEDevice::getScan();
     scan->clearResults();
-    scan->setActiveScan(false);
-    scan->setInterval(100);
-    scan->setWindow(99);
-    scan->setDuplicateFilter(true);
-    scan->setMaxResults(0xFF);
+    configure_passive_scan(scan, false, true, 0xFF);
     NimBLEScanResults results = scan->start(PICK_SCAN_SEC, false);
 
     portENTER_CRITICAL(&s_ble_mux);

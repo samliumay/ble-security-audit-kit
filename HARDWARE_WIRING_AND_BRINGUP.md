@@ -70,7 +70,7 @@ Default baud rate: **115200 Bd, 8N1** (matches `CUBEMX_CONFIG.md` and `lab_confi
 
 | Pin | Board Function | Behavior in Firmware |
 | :- | :- | :- |
-| `PA0` | Blue User Button (active HIGH) | Short press (< 2 s): toggle `IDLE` / `PASSIVE_AUDIT`, or disarm `GATT_SECURITY_CHECK`. Long press (>= 2 s): arm or disarm `GATT_SECURITY_CHECK`. |
+| `PA0` | Blue User Button (active HIGH) | Short press (< 2 s): toggle `NEARBY` / `SUMMARY` OLED pages in Mode 1, or return to `PASSIVE_AUDIT` from Mode 2 / `IDLE`. Long press (>= 2 s): arm or disarm `GATT_SECURITY_CHECK`. |
 | `PD12` | Green LED | ON in `IDLE` mode |
 | `PD13` | Orange LED | ON in `PASSIVE_AUDIT` mode (default at boot) |
 | `PD14` | Red LED | ON when `GATT_SECURITY_CHECK` is armed |
@@ -125,17 +125,17 @@ Work through each stage in order. Keep the battery disconnected during Stages 1 
 
 1. `stm32_host/` is a ready PlatformIO project (`platformio.ini`, board `disco_f407vg`, STM32Cube HAL). `Core/Src/main.c`, `stm32f4xx_hal_msp.c` and `stm32f4xx_it.c` already hold the clock and peripheral setup from `CUBEMX_CONFIG.md`; no CubeMX step is needed. `USE_FATFS` stays off for Stages 1 to 3.
 2. Connect only the Discovery board's **mini-USB (CN1, ST-LINK)** to your PC, and jumper **`PA1 -> GND`** during USB-only bench testing (Stages 1--5) so floating ADC noise cannot cross the 1.5 V battery-present threshold and trigger low-battery lockout.
-3. Build and flash from `code/stm32_host/`:
+3. Build and flash from `stm32_host/`:
    ```sh
    pio run
    pio run -t upload
    ```
-4. **Verify:** Orange LED (`PD13`) lights at boot (`PASSIVE_AUDIT`). Short-press `PA0` to toggle Green (`PD12`, `IDLE`) and Orange (`PD13`). Hold `PA0` for 2 seconds to arm Red (`PD14`, `GATT_SECURITY_CHECK`), then short-press `PA0` to return to Orange (`PD13`).
+4. **Verify:** Orange LED (`PD13`) lights at boot (`PASSIVE_AUDIT`). Short-press `PA0` to toggle the `NEARBY` and `SUMMARY` OLED views. Hold `PA0` for 2 seconds to arm Red (`PD14`, `GATT_SECURITY_CHECK`), then short-press `PA0` to return to Orange (`PD13`).
 
 ### Stage 2: USB-Only ESP32 Defensive Auditor Bring-Up
 
 1. Connect only the **ESP32 USB cable** to your PC (keep UART wires disconnected from STM32).
-2. From `code/esp32_ble_node/`, build, flash, and monitor:
+2. From `esp32_ble_node/`, build, flash, and monitor:
    ```sh
    pio run -t upload
    pio device monitor -b 115200
@@ -171,7 +171,7 @@ This test validates Mode 2 (`GATT_SECURITY_CHECK`) purely defensively against a 
    - Note Phone 1's active BLE MAC address (displayed in nRF Connect or a second scanner).
 2. **Add your test peripheral to the allowlist (no reflash needed):**
    - Keep the STM32 out of Mode 2 (red LED off).
-   - Open the ESP32 USB console: `pio device monitor -b 115200` in `code/esp32_ble_node/`.
+   - Open the ESP32 USB console: `pio device monitor -b 115200` in `esp32_ble_node/`.
    - Type `pick`. After 5 s a numbered list of nearby advertisers appears (MAC, RSSI, connectable, name), sorted by signal; Phone 1 is usually near the top.
    - Type `allow <#>` for Phone 1 (or `allow aa:bb:cc:dd:ee:ff`). `list` shows the allowlist, `remove <#>` deletes an entry. The list is kept in ESP32 flash and survives reboots; up to 8 entries.
    - Add only devices you own or have the owner's permission to test.
